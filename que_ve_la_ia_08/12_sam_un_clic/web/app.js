@@ -67,15 +67,17 @@
   function sceneCrop(opts, ctx) {
     return {
       load: () => loadSam(opts),
-      render(st) {
+      render(st, clock) {
         const { w: W, h: H } = opts;
         const u = st.content;
         ctx.fillStyle = CN.navy;
         ctx.fillRect(0, 0, W, H);
         const lay = layout(opts);
-        if (img) ctx.drawImage(img, lay.x, lay.y, lay.dw, lay.dh);
+        const z = 1 + 0.03 * u;
+        if (img) ctx.drawImage(img, lay.x - lay.dw * (z - 1) / 2, lay.y - lay.dh * (z - 1) / 2, lay.dw * z, lay.dh * z);
         const m = decodeRle(data.primary.mask_rle);
-        drawMask(ctx, m, lay.x, lay.y, lay.dw, lay.dh, 0.35 * CN.easeStd(Math.min(1, u * 1.2)));
+        const grow = Math.min(1, u * 1.05);
+        drawMask(ctx, m, lay.x, lay.y, lay.dw, lay.dh, 0.45 * grow);
         drawOverlay(ctx, {
           w: W,
           h: H,

@@ -30,9 +30,17 @@ def try_bvlc_conv1() -> tuple[np.ndarray | None, str]:
 
         dest = OUT / "bvlc_alexnet-9.onnx"
         if not dest.is_file() or dest.stat().st_size < 1000:
-            r = requests.get(ONNX_URL, timeout=120, headers={"User-Agent": "CodigoNervioso-EP08/1.0"})
-            r.raise_for_status()
-            dest.write_bytes(r.content)
+            last_err = None
+            for url in ONNX_URLS:
+                try:
+                    r = requests.get(url, timeout=120, headers={"User-Agent": "CodigoNervioso-EP08/1.0"}, allow_redirects=True)
+                    r.raise_for_status()
+                    dest.write_bytes(r.content)
+                    break
+                except Exception as e:
+                    last_err = e
+            else:
+                raise last_err
         m = onnx.load(dest)
         for init in m.graph.initializer:
             if init.name == "conv1_w" or "conv1" in init.name and "w" in init.name.lower():
