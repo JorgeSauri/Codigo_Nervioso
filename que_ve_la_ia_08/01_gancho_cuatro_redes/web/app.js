@@ -1,6 +1,7 @@
 /* Gancho: cuatro redes · animación continua. CC0 */
 (function () {
-  const { CN, drawOverlay, vignette, easeStd } = CNCore;
+  const { CN, drawOverlay, vignette } = CNCore;
+  const easeStd = CN.easeStd;
   const SCENES = {
     g_01_foto: { dur: 3.5, cite: "AlexNet · Depth · SAM · DETR" },
     g_02_filtros_sobre_foto: { dur: 4.1, cite: "Mordvintsev no · AlexNet conv1" },
