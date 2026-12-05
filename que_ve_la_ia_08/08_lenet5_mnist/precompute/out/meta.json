@@ -1,0 +1,56 @@
+{
+  "seed": 1998,
+  "test_error_pct": 0.99,
+  "curve": [
+    {
+      "epoch": 1,
+      "test_error_pct": 2.72
+    },
+    {
+      "epoch": 2,
+      "test_error_pct": 1.77
+    },
+    {
+      "epoch": 3,
+      "test_error_pct": 1.39
+    },
+    {
+      "epoch": 4,
+      "test_error_pct": 1.13
+    },
+    {
+      "epoch": 5,
+      "test_error_pct": 1.24
+    },
+    {
+      "epoch": 6,
+      "test_error_pct": 1.11
+    },
+    {
+      "epoch": 7,
+      "test_error_pct": 1.05
+    },
+    {
+      "epoch": 8,
+      "test_error_pct": 1.02
+    },
+    {
+      "epoch": 9,
+      "test_error_pct": 1.06
+    },
+    {
+      "epoch": 10,
+      "test_error_pct": 1.1
+    },
+    {
+      "epoch": 11,
+      "test_error_pct": 1.01
+    },
+    {
+      "epoch": 12,
+      "test_error_pct": 0.99
+    }
+  ],
+  "arch": "LeNet-5 reimplementaci\u00f3n del canal \u00b7 softmax (no RBF del paper)",
+  "license_data": "MNIST CC BY-SA 3.0 \u00b7 descargado en ejecuci\u00f3n"
+}

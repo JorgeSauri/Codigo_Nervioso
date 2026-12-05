@@ -1,0 +1,20 @@
+{
+  "sim": "14_pareidolia_detector",
+  "scenes": [
+    {
+      "id": "par_01_tablero_intro",
+      "dur": 4.4,
+      "vertical": false
+    },
+    {
+      "id": "par_02_detector_humano",
+      "dur": 5.1,
+      "vertical": true
+    },
+    {
+      "id": "par_03_humano_vs_detector",
+      "dur": 6.0,
+      "vertical": true
+    }
+  ]
+}

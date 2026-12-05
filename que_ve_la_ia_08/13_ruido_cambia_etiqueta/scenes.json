@@ -1,0 +1,25 @@
+{
+  "sim": "13_ruido_cambia_etiqueta",
+  "scenes": [
+    {
+      "id": "fgsm_01_concepto",
+      "dur": 5.9,
+      "vertical": false
+    },
+    {
+      "id": "fgsm_02_nuestro_modelo",
+      "dur": 6.0,
+      "vertical": false
+    },
+    {
+      "id": "fgsm_03_ruido_amplificado",
+      "dur": 5.8,
+      "vertical": true
+    },
+    {
+      "id": "fgsm_04_barrido_epsilon",
+      "dur": 6.0,
+      "vertical": true
+    }
+  ]
+}

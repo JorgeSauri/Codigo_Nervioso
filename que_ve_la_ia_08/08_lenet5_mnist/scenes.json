@@ -1,0 +1,40 @@
+{
+  "sim": "08_lenet5_mnist",
+  "scenes": [
+    {
+      "id": "len_01_arquitectura",
+      "dur": 7.6,
+      "vertical": false
+    },
+    {
+      "id": "len_02_mnist_mosaico",
+      "dur": 8.2,
+      "vertical": false
+    },
+    {
+      "id": "len_03_curva_error",
+      "dur": 3.0,
+      "vertical": false
+    },
+    {
+      "id": "len_04_convolucion",
+      "dur": 5.4,
+      "vertical": false
+    },
+    {
+      "id": "len_05_pooling_y_capas",
+      "dur": 4.4,
+      "vertical": false
+    },
+    {
+      "id": "len_06_dibujo_en_vivo",
+      "dur": 11.7,
+      "vertical": true
+    },
+    {
+      "id": "len_07_jerarquia_de_mapas",
+      "dur": 4.5,
+      "vertical": false
+    }
+  ]
+}

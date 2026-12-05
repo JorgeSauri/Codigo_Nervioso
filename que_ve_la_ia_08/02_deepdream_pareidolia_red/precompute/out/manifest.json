@@ -1,0 +1,61 @@
+{
+  "sequences": {
+    "dd_02": [
+      "frames/dd_02_000.png",
+      "frames/dd_02_001.png",
+      "frames/dd_02_002.png"
+    ],
+    "dd_03": [
+      "frames/dd_03_000.png",
+      "frames/dd_03_001.png",
+      "frames/dd_03_002.png",
+      "frames/dd_03_003.png",
+      "frames/dd_03_004.png",
+      "frames/dd_03_005.png",
+      "frames/dd_03_006.png",
+      "frames/dd_03_007.png",
+      "frames/dd_03_008.png",
+      "frames/dd_03_009.png",
+      "frames/dd_03_010.png",
+      "frames/dd_03_011.png",
+      "frames/dd_03_012.png",
+      "frames/dd_03_013.png",
+      "frames/dd_03_014.png",
+      "frames/dd_03_015.png",
+      "frames/dd_03_016.png",
+      "frames/dd_03_017.png",
+      "frames/dd_03_018.png",
+      "frames/dd_03_019.png",
+      "frames/dd_03_020.png",
+      "frames/dd_03_021.png",
+      "frames/dd_03_022.png",
+      "frames/dd_03_023.png",
+      "frames/dd_03_024.png"
+    ],
+    "dd_06": [
+      "frames/dd_06_final.png"
+    ],
+    "dd_04": [
+      "frames/dd_04_oct_0.50.png",
+      "frames/dd_04_oct_0.75.png",
+      "frames/dd_04_oct_1.00.png",
+      "frames/dd_04_oct_1.25.png"
+    ],
+    "dd_05": [
+      "frames/dd_05_000.png",
+      "frames/dd_05_001.png",
+      "frames/dd_05_002.png",
+      "frames/dd_05_003.png",
+      "frames/dd_05_004.png",
+      "frames/dd_05_005.png",
+      "frames/dd_05_006.png",
+      "frames/dd_05_007.png",
+      "frames/dd_05_008.png",
+      "frames/dd_05_009.png",
+      "frames/dd_05_010.png"
+    ],
+    "dd_07": [
+      "frames/dd_07_channel.png"
+    ]
+  }
+}

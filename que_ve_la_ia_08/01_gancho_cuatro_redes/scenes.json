@@ -1,0 +1,70 @@
+{
+  "sim": "01_gancho_cuatro_redes",
+  "scenes": [
+    {
+      "id": "g_01_foto",
+      "dur": 3.5,
+      "vertical": true
+    },
+    {
+      "id": "g_02_filtros_sobre_foto",
+      "dur": 4.1,
+      "vertical": true
+    },
+    {
+      "id": "g_03_parrilla_filtros",
+      "dur": 3.4,
+      "vertical": true
+    },
+    {
+      "id": "g_04_lo_que_sobrevive",
+      "dur": 3.5,
+      "vertical": true
+    },
+    {
+      "id": "g_05_etiqueta",
+      "dur": 2.5,
+      "vertical": true
+    },
+    {
+      "id": "g_06_relieve",
+      "dur": 4.5,
+      "vertical": true
+    },
+    {
+      "id": "g_07_sam_clic",
+      "dur": 5.5,
+      "vertical": true
+    },
+    {
+      "id": "g_08_detr_cajas",
+      "dur": 4.5,
+      "vertical": true
+    },
+    {
+      "id": "g_09_camino_filtros",
+      "dur": 7.3,
+      "vertical": true
+    },
+    {
+      "id": "g_10_cuatro_redes",
+      "dur": 6.4,
+      "vertical": true
+    },
+    {
+      "id": "g_11_otra_foto",
+      "dur": 5.4,
+      "vertical": false
+    },
+    {
+      "id": "g_12_eco_bordes",
+      "dur": 4.0,
+      "vertical": false
+    },
+    {
+      "id": "g_13_eco_filtros_final",
+      "dur": 8.4,
+      "vertical": true
+    }
+  ]
+}
