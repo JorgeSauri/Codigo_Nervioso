@@ -43,7 +43,7 @@
         render(st, clock) {
           const { w: W, h: H } = opts;
           const u = st.content;
-          const learnTicks = Math.floor(u * 120);
+          const learnTicks = Math.floor(u * 180 + clock.t * 2);
           let ww = 0.2,
             bb = -0.15;
           let err = ptsA.length;
