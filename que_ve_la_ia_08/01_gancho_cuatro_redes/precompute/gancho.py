@@ -109,10 +109,16 @@ def alexnet_pack(pil: Image.Image) -> dict:
         thumb.append(np.round(m[::2, ::2], 3).tolist())
     probs = torch.softmax(logits, 1)[0]
     k = int(probs.argmax())
+    top5_idx = torch.topk(probs, 5)
+    top5 = [
+        {"id": int(i), "prob": round(float(p), 4)}
+        for i, p in zip(top5_idx.indices.tolist(), top5_idx.values.tolist())
+    ]
     return {
         "model": "AlexNet IMAGENET1K_V1 torchvision",
         "top_class": k,
         "top_prob": round(float(probs[k]), 4),
+        "top5": top5,
         "conv1_filters": filters[:16],
         "conv1_maps": thumb,
         "map_indices": top.tolist(),
@@ -153,6 +159,7 @@ def detr_boxes(pil: Image.Image) -> dict:
     mid = "facebook/detr-resnet-50"
     proc = DetrImageProcessor.from_pretrained(mid)
     model = DetrForObjectDetection.from_pretrained(mid)
+    id2label = model.config.id2label
     model.eval()
     inp = proc(images=pil, return_tensors="pt")
     with torch.no_grad():
@@ -168,9 +175,12 @@ def detr_boxes(pil: Image.Image) -> dict:
         y0 = (cy - bh / 2) * h
         x1 = (cx + bw / 2) * w
         y1 = (cy + bh / 2) * h
+        lid = int(lab)
+        en = id2label.get(lid) or id2label.get(str(lid)) or f"object_{lid}"
         boxes.append(
             {
-                "label_id": int(lab),
+                "label_id": lid,
+                "label_en": en,
                 "score": round(float(sc), 3),
                 "bbox": [round(x0), round(y0), round(x1), round(y1)],
             }

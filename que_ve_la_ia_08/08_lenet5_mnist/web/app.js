@@ -3,7 +3,7 @@
   const { CN, drawOverlay, vignette } = CNCore;
   const SCENES = {
     len_01_arquitectura: { dur: 7.6, cite: "LeNet-5 · LeCun et al. (1998)" },
-    len_02_mnist_mosaico: { dur: 8.2, cite: "MNIST CC BY-SA 3.0" },
+    len_02_mnist_mosaico: { dur: 8.2, cite: "MNIST · LeCun, Cortes y Burges (1998)" },
     len_03_curva_error: { dur: 3.0, cite: "Entrenamiento real · test ≈0.99% err" },
     len_04_convolucion: { dur: 5.4, cite: "Convolución C1" },
     len_05_pooling_y_capas: { dur: 4.4, cite: "Pool + capas" },
@@ -147,7 +147,8 @@
     create(opts, ctx) {
       return {
         load: () => loadAll(opts),
-        render(st) {
+        render(st, clock) {
+          const t = clock.t;
           const { w: W, h: H } = opts;
           const u = st.content;
           ctx.fillStyle = CN.navy;
@@ -165,7 +166,8 @@
           } else if (s === "len_02_mnist_mosaico") {
             const cols = 6;
             const cell = W * 0.11;
-            samples.slice(0, 36).forEach((sam, idx) => {
+            const reveal = Math.min(36, Math.floor(u * 40));
+            samples.slice(0, reveal).forEach((sam, idx) => {
               const px = sam.pixels;
               const i = idx % cols;
               const j = (idx / cols) | 0;
@@ -177,30 +179,54 @@
               w: W,
               h: H,
               formato: opts.formato,
-              lines: [{ text: "MNIST: 28×28 dígitos escritos a mano" }],
+              lines: [{ text: "MNIST: 60 000 entrenamiento · 10 000 prueba" }],
               cite: SCENES.len_02_mnist_mosaico.cite,
             });
           } else if (s === "len_03_curva_error") {
             const curve = meta.curve;
-            const pad = W * 0.1;
-            const gw = W - pad * 2;
-            const gh = H * 0.45;
-            const maxE = 3.5;
+            const padL = W * 0.14;
+            const padB = H * 0.22;
+            const gw = W - padL - W * 0.08;
+            const gh = H * 0.5;
+            const y0 = H * 0.72;
+            const x0 = padL;
+            const maxE = Math.max(3, curve[0].test_error_pct * 1.1);
+            ctx.strokeStyle = CN.gris;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0 - gh);
+            ctx.lineTo(x0, y0);
+            ctx.lineTo(x0 + gw, y0);
+            ctx.stroke();
+            ctx.font = '13px "CN Inter", sans-serif';
+            ctx.fillStyle = CN.papel;
+            ctx.fillText("Error de prueba (%)", W * 0.38, y0 + 28);
+            ctx.fillText("época", x0 + gw * 0.45, y0 + 28);
+            ctx.save();
+            ctx.translate(x0 - 36, y0 - gh * 0.4);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText("% error test", 0, 0);
+            ctx.restore();
+            const prog = u;
             ctx.strokeStyle = CN.cian;
+            ctx.lineWidth = 3;
             ctx.beginPath();
             curve.forEach((pt, i) => {
-              const x = pad + (i / (curve.length - 1)) * gw;
-              const y = H * 0.2 + (pt.test_error_pct / maxE) * gh;
+              const frac = (i + 1) / curve.length;
+              if (frac > prog) return;
+              const x = x0 + (i / (curve.length - 1)) * gw;
+              const y = y0 - (pt.test_error_pct / maxE) * gh;
               if (i === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             });
             ctx.stroke();
+            const dot = curve[Math.min(curve.length - 1, Math.floor(prog * curve.length))];
             drawOverlay(ctx, {
               w: W,
               h: H,
               formato: opts.formato,
-              lines: [{ text: "Curva de error en test" }],
-              counters: [{ text: `${meta.test_error_pct}% final` }],
+              lines: [{ text: "Nuestra reimplementación · medición propia" }],
+              counters: [{ text: `${meta.test_error_pct}% error test final` }],
               cite: SCENES.len_03_curva_error.cite,
             });
           } else if (s === "len_04_convolucion" || s === "len_05_pooling_y_capas" || s === "len_07_jerarquia_de_mapas") {

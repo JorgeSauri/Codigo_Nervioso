@@ -86,15 +86,18 @@
   function sceneInput(opts, ctx) {
     return {
       load: () => loadData(opts),
-      render(st) {
+      render(st, clock) {
         const { w: W, h: H } = opts;
         ctx.fillStyle = CN.navy;
         ctx.fillRect(0, 0, W, H);
         if (inputImg) {
           const pad = W * 0.08;
-          const iw = W - pad * 2;
-          const ih = optsH(H, opts);
-          ctx.drawImage(inputImg, pad, H * 0.18, iw, ih);
+          const z = 1 + 0.08 * st.content;
+          const iw = (W - pad * 2) * z;
+          const ih = optsH(H, opts) * z;
+          const ox = pad - (iw - (W - pad * 2)) / 2;
+          const oy = H * 0.18 - (ih - optsH(H, opts)) / 2;
+          ctx.drawImage(inputImg, ox, oy, iw, ih);
         }
         drawOverlay(ctx, {
           w: W,
@@ -112,10 +115,11 @@
   function sceneAnim(opts, ctx, seqKey, labelKey, citeKey) {
     return {
       load: () => loadData(opts),
-      render(st) {
+      render(st, clock) {
         const { w: W, h: H } = opts;
         const seq = seqFor(seqKey);
-        const url = pickFrame(seq, st.content);
+        const frac = st.content + 0.02 * Math.sin(clock.t * 2);
+        const url = pickFrame(seq, Math.min(1, frac));
         ctx.fillStyle = CN.navy;
         ctx.fillRect(0, 0, W, H);
         const im = url ? frameCache[url] : null;

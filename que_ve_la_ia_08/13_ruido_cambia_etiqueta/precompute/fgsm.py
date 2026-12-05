@@ -64,12 +64,21 @@ def main():
     model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V1)
     model.eval()
 
+    def top5_pack(logits):
+        p = torch.softmax(logits, 1)[0]
+        t = torch.topk(p, 5)
+        return [{"id": int(i), "prob": round(float(v), 4)} for i, v in zip(t.indices, t.values)]
+
     with torch.no_grad():
-        pred0 = int(model(x_norm).argmax(1))
+        logits0 = model(x_norm)
+        pred0 = int(logits0.argmax(1))
+        top5_clean = top5_pack(logits0)
     y = torch.tensor([pred0])
     x_adv = fgsm_attack(model, x_norm, y, EPSILON)
     with torch.no_grad():
-        pred1 = int(model(x_adv).argmax(1))
+        logits1 = model(x_adv)
+        pred1 = int(logits1.argmax(1))
+        top5_adv = top5_pack(logits1)
     noise = (x_adv - x_norm).squeeze(0).permute(1, 2, 0).detach().cpu().numpy()
     noise_vis = np.clip((noise - noise.min()) / (noise.max() - noise.min() + 1e-8) * 255, 0, 255)
 
@@ -82,8 +91,10 @@ def main():
     for eps in [0.0, 0.004, 0.008, 0.012, 0.018, 0.024]:
         xa = fgsm_attack(model, x_norm, y, eps) if eps > 0 else x_norm
         with torch.no_grad():
-            pr = int(model(xa).argmax(1))
-        sweep.append({"epsilon": eps, "pred_class": pr})
+            lg = model(xa)
+            pr = int(lg.argmax(1))
+            conf = float(torch.softmax(lg, 1)[0, pr])
+        sweep.append({"epsilon": eps, "pred_class": pr, "confidence": round(conf, 4)})
 
     pack = {
         "model": "resnet50 IMAGENET1K_V1 torchvision",
@@ -92,6 +103,8 @@ def main():
         "epsilon_default": EPSILON,
         "pred_clean": pred0,
         "pred_adv": pred1,
+        "top5_clean": top5_clean,
+        "top5_adv": top5_adv,
         "image_clean_b64": b64(tensor_img(x_norm)),
         "image_adv_b64": b64(tensor_img(x_adv)),
         "noise_b64": b64(noise_vis),
