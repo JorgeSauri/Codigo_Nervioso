@@ -1,0 +1,50 @@
+{
+  "sim": "04_retinas_dos_disenos",
+  "scenes": [
+    {
+      "id": "ret_01_dos_camaras",
+      "dur": 4.4,
+      "vertical": false
+    },
+    {
+      "id": "ret_02_vertebrado_luz",
+      "dur": 6.1,
+      "vertical": false
+    },
+    {
+      "id": "ret_03_nervio_sale",
+      "dur": 6.2,
+      "vertical": false
+    },
+    {
+      "id": "ret_04_punto_ciego",
+      "dur": 2.3,
+      "vertical": false
+    },
+    {
+      "id": "ret_05_cefalopodo",
+      "dur": 5.5,
+      "vertical": false
+    },
+    {
+      "id": "ret_06_capa_transparente",
+      "dur": 3.5,
+      "vertical": false
+    },
+    {
+      "id": "ret_07_campo_visual",
+      "dur": 4.6,
+      "vertical": false
+    },
+    {
+      "id": "ret_08_dos_ojos",
+      "dur": 6.5,
+      "vertical": false
+    },
+    {
+      "id": "ret_09_prueba_punto_ciego",
+      "dur": 6.2,
+      "vertical": false
+    }
+  ]
+}

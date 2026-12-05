@@ -1,0 +1,45 @@
+{
+  "sim": "02_deepdream_pareidolia_red",
+  "scenes": [
+    {
+      "id": "dd_00_flash",
+      "dur": 4.1,
+      "vertical": true
+    },
+    {
+      "id": "dd_01_foto_entrada",
+      "dur": 3.8,
+      "vertical": false
+    },
+    {
+      "id": "dd_02_primera_iteracion",
+      "dur": 2.0,
+      "vertical": false
+    },
+    {
+      "id": "dd_03_iteraciones",
+      "dur": 9.6,
+      "vertical": true
+    },
+    {
+      "id": "dd_04_octavas",
+      "dur": 6.3,
+      "vertical": false
+    },
+    {
+      "id": "dd_05_horizonte",
+      "dur": 7.1,
+      "vertical": true
+    },
+    {
+      "id": "dd_06_pareidolia_de_la_red",
+      "dur": 10.3,
+      "vertical": true
+    },
+    {
+      "id": "dd_07_neurona_optimizada",
+      "dur": 10.3,
+      "vertical": true
+    }
+  ]
+}

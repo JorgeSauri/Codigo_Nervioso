@@ -1,0 +1,35 @@
+{
+  "sim": "09_alexnet_2012",
+  "scenes": [
+    {
+      "id": "alx_01_arquitectura",
+      "dur": 8.6,
+      "vertical": false
+    },
+    {
+      "id": "alx_02_profundidad",
+      "dur": 2.9,
+      "vertical": false
+    },
+    {
+      "id": "alx_03_conv1_parrilla",
+      "dur": 5.3,
+      "vertical": true
+    },
+    {
+      "id": "alx_04_conv1_orientaciones",
+      "dur": 5.5,
+      "vertical": false
+    },
+    {
+      "id": "alx_05_conv1_color",
+      "dur": 5.5,
+      "vertical": false
+    },
+    {
+      "id": "alx_06_foto_pisos",
+      "dur": 9.5,
+      "vertical": true
+    }
+  ]
+}

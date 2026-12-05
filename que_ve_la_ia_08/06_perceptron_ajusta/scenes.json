@@ -1,0 +1,10 @@
+{
+  "sim": "06_perceptron_ajusta",
+  "scenes": [
+    {
+      "id": "per_01_ajusta_con_datos",
+      "dur": 4.2,
+      "vertical": false
+    }
+  ]
+}

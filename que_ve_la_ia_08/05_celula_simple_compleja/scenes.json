@@ -1,0 +1,35 @@
+{
+  "sim": "05_celula_simple_compleja",
+  "scenes": [
+    {
+      "id": "hw_01_celula_simple",
+      "dur": 9.2,
+      "vertical": false
+    },
+    {
+      "id": "hw_02_compleja_orientacion",
+      "dur": 6.0,
+      "vertical": false
+    },
+    {
+      "id": "hw_03_compleja_posicion",
+      "dur": 6.1,
+      "vertical": false
+    },
+    {
+      "id": "hw_04_mancha_vs_rendija",
+      "dur": 7.4,
+      "vertical": false
+    },
+    {
+      "id": "hw_05_el_gato_en_el_conjunto",
+      "dur": 4.3,
+      "vertical": true
+    },
+    {
+      "id": "hw_06_gabor_guardalo",
+      "dur": 12.2,
+      "vertical": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+**/precompute/out/
+**/out/
+salida/
+.DS_Store
+node_modules/
+*.mp4
+*.onnx
+.mypy_cache/

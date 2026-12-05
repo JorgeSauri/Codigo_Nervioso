@@ -1,0 +1,15 @@
+{
+  "sim": "07_neocognitron_1980",
+  "scenes": [
+    {
+      "id": "neo_01_desplazamiento",
+      "dur": 5.5,
+      "vertical": false
+    },
+    {
+      "id": "neo_02_sin_maestro",
+      "dur": 4.3,
+      "vertical": false
+    }
+  ]
+}
