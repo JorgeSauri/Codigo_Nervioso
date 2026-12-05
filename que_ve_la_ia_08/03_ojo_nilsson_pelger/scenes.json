@@ -1,0 +1,60 @@
+{
+  "sim": "03_ojo_nilsson_pelger",
+  "scenes": [
+    {
+      "id": "np_01_parche",
+      "dur": 5.3,
+      "vertical": false
+    },
+    {
+      "id": "np_02_informacion_espacial",
+      "dur": 6.3,
+      "vertical": false
+    },
+    {
+      "id": "np_03_ruta",
+      "dur": 2.4,
+      "vertical": false
+    },
+    {
+      "id": "np_04_copa",
+      "dur": 5.7,
+      "vertical": false
+    },
+    {
+      "id": "np_05_apertura",
+      "dur": 3.2,
+      "vertical": false
+    },
+    {
+      "id": "np_06_lente",
+      "dur": 3.4,
+      "vertical": false
+    },
+    {
+      "id": "np_07_resultado",
+      "dur": 4.7,
+      "vertical": true
+    },
+    {
+      "id": "np_08_una_generacion",
+      "dur": 7.2,
+      "vertical": false
+    },
+    {
+      "id": "np_09_mil_ochocientos_pasos",
+      "dur": 11.0,
+      "vertical": true
+    },
+    {
+      "id": "np_10_cronometro",
+      "dur": 6.5,
+      "vertical": false
+    },
+    {
+      "id": "np_11_escena_gradual",
+      "dur": 8.3,
+      "vertical": false
+    }
+  ]
+}

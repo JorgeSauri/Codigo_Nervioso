@@ -15,6 +15,7 @@ El canal explica ciencia de datos, inteligencia artificial, bioinspiración y co
 | [el_sueno_03](el_sueno_03/) | Una IA que aprendió a jugar Doom soñando | Se estrena el 12 de noviembre de 2026 |
 | [la_varita_04](la_varita_04/) | ¿Por qué es tan fácil usarla mal? | Se estrena el 19 de noviembre de 2026 |
 | [mundos_listos_06](mundos_listos_06/) | Reglas tontas, mundos listos | En producción |
+| [que_ve_la_ia_08](que_ve_la_ia_08/) | Cómo se inventó (dos veces) el ojo, y qué ve la IA | Pendiente |
 
 ## Convención de carpetas
 
