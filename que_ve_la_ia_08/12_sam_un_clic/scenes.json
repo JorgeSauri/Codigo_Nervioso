@@ -1,0 +1,20 @@
+{
+  "sim": "12_sam_un_clic",
+  "scenes": [
+    {
+      "id": "sam_01_recorta_sin_nombrar",
+      "dur": 6.9,
+      "vertical": false
+    },
+    {
+      "id": "sam_02_punto_y_caja",
+      "dur": 2.7,
+      "vertical": false
+    },
+    {
+      "id": "sam_03_un_clic",
+      "dur": 2.5,
+      "vertical": true
+    }
+  ]
+}

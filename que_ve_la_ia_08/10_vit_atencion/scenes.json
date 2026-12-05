@@ -1,0 +1,20 @@
+{
+  "sim": "10_vit_atencion",
+  "scenes": [
+    {
+      "id": "vit_01_parches",
+      "dur": 8.0,
+      "vertical": false
+    },
+    {
+      "id": "vit_02_atencion_entre_parches",
+      "dur": 5.5,
+      "vertical": false
+    },
+    {
+      "id": "vit_03_mapa_atencion",
+      "dur": 6.2,
+      "vertical": true
+    }
+  ]
+}

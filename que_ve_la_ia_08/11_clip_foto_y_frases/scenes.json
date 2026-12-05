@@ -1,0 +1,25 @@
+{
+  "sim": "11_clip_foto_y_frases",
+  "scenes": [
+    {
+      "id": "clip_01_espacio_comun",
+      "dur": 8.5,
+      "vertical": false
+    },
+    {
+      "id": "clip_02_lista_de_frases",
+      "dur": 8.3,
+      "vertical": false
+    },
+    {
+      "id": "clip_03_cuatro_frases",
+      "dur": 4.4,
+      "vertical": true
+    },
+    {
+      "id": "clip_04_calcula_parecido",
+      "dur": 7.5,
+      "vertical": false
+    }
+  ]
+}
