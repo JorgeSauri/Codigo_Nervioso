@@ -24,45 +24,6 @@
     });
   }
 
-  function glossEs(en) {
-    if (!en) return "—";
-    const map = {
-      "drilling platform": "plataforma petrolífera",
-      "offshore rig": "plataforma petrolífera",
-      slug: "babosa marina",
-      "sea slug": "babosa marina",
-      coral: "formación coralina",
-      "brain coral": "coral cerebro",
-    };
-    const low = en.toLowerCase();
-    for (const [k, v] of Object.entries(map)) {
-      if (low.includes(k)) return v;
-    }
-    return en.charAt(0).toUpperCase() + en.slice(1);
-  }
-
-  function drawTop5Vit(ctx, preds, prog, box) {
-    const { x, y, w, h } = box;
-    ctx.fillStyle = "rgba(11,16,32,0.9)";
-    ctx.fillRect(x, y, w, h);
-    preds.slice(0, 5).forEach((p, i) => {
-      const reveal = Math.min(1, prog * 6 - i);
-      if (reveal <= 0) return;
-      const es = glossEs(p.label);
-      const sc = p.score / 20;
-      const bar = w * Math.min(1, sc) * reveal;
-      const ry = y + 10 + i * 22;
-      ctx.fillStyle = i === 0 ? "rgba(0,229,199,0.4)" : "rgba(138,147,166,0.2)";
-      ctx.fillRect(x + 8, ry + 12, bar - 8, 8);
-      ctx.font = '12px "CN Inter", sans-serif';
-      ctx.fillStyle = "#F4F1EA";
-      ctx.fillText(es, x + 10, ry + 10);
-      ctx.font = '10px "CN Inter", sans-serif';
-      ctx.fillStyle = "#8A93A6";
-      ctx.fillText(p.label.split(",")[0], x + 10, ry + 26);
-    });
-  }
-
   function drawImagePatches(ctx, x, y, w, h, u, showGrid, sep) {
     if (!img) return;
     const g = data.meta.grid;
@@ -165,13 +126,14 @@
             const ih = opts.formato === "9x16" ? H * 0.4 : H * 0.52;
             const iy = H * 0.14;
             drawImagePatches(ctx, pad, iy, iw, ih, u, true, true);
-            const preds = data.predictions || [];
-            drawTop5Vit(ctx, preds, u, {
+            const preds = (data.predictions || []).map((p) => ({ id: p.id, score: p.score }));
+            ImageNetLabels.drawTop5(ctx, preds, u, {
               x: pad,
-              y: iy + ih + 20,
+              y: iy + ih + 16,
               w: iw,
-              h: opts.formato === "9x16" ? H * 0.22 : H * 0.18,
-            });
+              h: opts.formato === "9x16" ? H * 0.3 : H * 0.26,
+              title: "Top-5 (ViT-B/16)",
+            }, { normalizeScores: true });
             drawOverlay(ctx, {
               w: W,
               h: H,

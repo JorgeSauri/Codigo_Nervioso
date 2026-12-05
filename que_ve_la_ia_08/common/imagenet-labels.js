@@ -17,38 +17,84 @@
   }
 
   function byId(id) {
-    if (!table) return { id, en: `class ${id}`, es: `clase ${id}` };
-    const row = table[id] || { en: `class ${id}`, es: `clase ${id}` };
-    return { id, en: row.en, es: row.es || row.en };
+    const n = Number(id);
+    if (!table) return { id: n, en: `class ${n}`, es: `clase ${n}` };
+    const row = table[n] || { en: `class ${n}`, es: `clase ${n}` };
+    return { id: n, en: row.en, es: row.es || row.en };
   }
 
-  /** Panel top-5 con barras animadas (prob 0–1). */
-  function drawTop5(ctx, top5, prog, box) {
+  function pctText(p) {
+    return `${(p * 100).toFixed(2).replace(".", ",")} %`;
+  }
+
+  /** Panel top-5: español grande, inglés en segunda línea, % a la derecha. */
+  function drawTop5(ctx, top5, prog, box, opts) {
     const { x, y, w, h, title } = box;
+    const pad = 10;
+    const titleH = title ? 26 : 6;
     ctx.save();
-    ctx.fillStyle = "rgba(11,16,32,0.82)";
+    ctx.fillStyle = "rgba(11,16,32,0.88)";
     ctx.fillRect(x, y, w, h);
-    ctx.font = `${Math.round(14 + w * 0.012)}px "CN Grotesk", sans-serif`;
-    ctx.fillStyle = "#F4F1EA";
-    if (title) ctx.fillText(title, x + 12, y + 22);
+
+    if (title) {
+      ctx.font = `${Math.round(13 + w * 0.01)}px "CN Grotesk", sans-serif`;
+      ctx.fillStyle = "#F4F1EA";
+      ctx.fillText(title, x + pad, y + 20);
+    }
+
     const rows = top5.slice(0, 5);
-    const rowH = (h - 36) / 5;
+    const raw = rows.map((e) => e.prob ?? e.score ?? e.probability ?? 0);
+    let probs = raw.slice();
+    if (opts && opts.normalizeScores) {
+      const sum = probs.reduce((a, b) => a + b, 0) || 1;
+      probs = probs.map((p) => p / sum);
+    }
+
+    const rowH = (h - titleH - pad) / rows.length;
+    const esPx = Math.round(Math.min(22, Math.max(14, 11 + w * 0.016)));
+    const enPx = Math.round(Math.min(12, Math.max(9, 8 + w * 0.005)));
+    const pctPx = Math.round(Math.min(14, Math.max(11, 9 + w * 0.007)));
+
     rows.forEach((entry, i) => {
       const reveal = Math.min(1, Math.max(0, prog * (rows.length + 1) - i));
       if (reveal <= 0) return;
       const lab = byId(entry.id ?? entry.idx ?? entry.class);
-      const p = entry.prob ?? entry.score ?? entry.probability ?? 0;
-      const ry = y + 32 + i * rowH;
-      const barW = (w - 24) * p * reveal;
-      ctx.fillStyle = i === 0 ? "rgba(0,229,199,0.35)" : "rgba(138,147,166,0.25)";
-      ctx.fillRect(x + 12, ry + 10, barW, rowH - 18);
-      ctx.font = `${Math.round(13 + w * 0.008)}px "CN Inter", sans-serif`;
+      const p = probs[i] * reveal;
+      const ry = y + titleH + i * rowH;
+      const barY = ry + rowH * 0.62;
+      const barH = Math.max(6, rowH * 0.22);
+      const barW = (w - pad * 2) * Math.min(1, probs[i]) * reveal;
+
+      ctx.fillStyle = i === 0 ? "rgba(0,229,199,0.32)" : "rgba(138,147,166,0.2)";
+      ctx.fillRect(x + pad, barY, barW, barH);
+
+      const pct = pctText(probs[i]);
+      ctx.font = `600 ${esPx}px "CN Inter", sans-serif`;
       ctx.fillStyle = "#F4F1EA";
       const es = lab.es;
-      ctx.fillText(es.length > 32 ? es.slice(0, 30) + "…" : es, x + 12, ry + 8);
-      ctx.font = `${Math.round(10 + w * 0.005)}px "CN Inter", sans-serif`;
+      const esMax = w - pad * 2 - ctx.measureText(pct).width - 8;
+      let esDraw = es;
+      while (esDraw.length > 2 && ctx.measureText(esDraw + "…").width > esMax) {
+        esDraw = esDraw.slice(0, -1);
+      }
+      if (esDraw !== es) esDraw += "…";
+      ctx.fillText(esDraw, x + pad, ry + esPx + 2);
+
+      ctx.font = `${pctPx}px "CN Mono", monospace`;
+      ctx.fillStyle = i === 0 ? "#00E5C7" : "#8A93A6";
+      ctx.textAlign = "right";
+      ctx.fillText(pct, x + w - pad, ry + esPx + 2);
+      ctx.textAlign = "left";
+
+      ctx.font = `${enPx}px "CN Inter", sans-serif`;
       ctx.fillStyle = "#8A93A6";
-      ctx.fillText(`${lab.en} · ${(p * 100).toFixed(1)}%`, x + 12, ry + rowH - 6);
+      let en = lab.en;
+      const enMax = w - pad * 2;
+      while (en.length > 4 && ctx.measureText(en + "…").width > enMax) {
+        en = en.slice(0, -1);
+      }
+      if (en !== lab.en) en += "…";
+      ctx.fillText(en, x + pad, ry + esPx + enPx + 6);
     });
     ctx.restore();
   }

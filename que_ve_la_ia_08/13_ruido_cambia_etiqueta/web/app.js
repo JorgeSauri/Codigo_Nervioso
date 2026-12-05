@@ -55,14 +55,14 @@
       x: pad,
       y: y + ih + 12,
       w: iw,
-      h: H * 0.22,
+      h: H * 0.28,
       title: "Limpia",
     });
     ImageNetLabels.drawTop5(ctx, data.top5_adv, u, {
       x: pad * 2 + iw,
       y: y + ih + 12,
       w: iw,
-      h: H * 0.22,
+      h: H * 0.28,
       title: "Adversaria",
     });
     drawOverlay(ctx, {

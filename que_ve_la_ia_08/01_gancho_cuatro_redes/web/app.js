@@ -4,7 +4,10 @@
   const easeStd = CN.easeStd;
   const SCENES = {
     g_01_foto: { dur: 3.5, cite: "AlexNet · Depth · SAM · DETR" },
-    g_02_filtros_sobre_foto: { dur: 4.1, cite: "Mordvintsev no · AlexNet conv1" },
+    g_02_filtros_sobre_foto: {
+      dur: 4.1,
+      cite: "Filtros de conv1 de AlexNet (Krizhevsky et al., 2012)",
+    },
     g_03_parrilla_filtros: { dur: 3.4, cite: "Krizhevsky et al. (2012)" },
     g_04_lo_que_sobrevive: { dur: 3.5, cite: "Activaciones conv1" },
     g_05_etiqueta: { dur: 2.5, cite: "Top-5 ImageNet · medición propia" },

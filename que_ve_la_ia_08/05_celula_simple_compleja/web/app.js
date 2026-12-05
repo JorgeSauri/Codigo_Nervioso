@@ -6,7 +6,10 @@
 
   const SCENES = {
     hw_01_celula_simple: { dur: 9.2, label: "Célula simple: ON/OFF en una posición" },
-    hw_02_compleja_orientacion: { dur: 6.0, label: "Compleja: misma orientación, distinta posición" },
+    hw_02_compleja_orientacion: {
+      dur: 6.0,
+      label: "Compleja: responde a una orientación en cualquier lugar",
+    },
     hw_03_compleja_posicion: { dur: 6.1, label: "Traslación parcial · respuesta estable" },
     hw_04_mancha_vs_rendija: { dur: 7.4, label: "Mancha vs rendija" },
     hw_05_el_gato_en_el_conjunto: { dur: 4.3, label: "El patrón en la población" },
