@@ -13,12 +13,12 @@
     np_02_informacion_espacial: { dur: 6.3, label: "La imagen exige información espacial" },
     np_03_ruta: { dur: 2.4, label: "Ruta: plano → copa → agujero → lente" },
     np_04_copa: { dur: 5.7, label: "La córnea se hunde en copa" },
-    np_05_apertura: { dur: 3.2, label: "Pinhole: mayor profundidad de campo" },
+    np_05_apertura: { dur: 3.2, label: "La apertura se cierra: menos luz, más nitidez" },
     np_06_lente: { dur: 3.4, label: "Índice gradual → lente esférica" },
     np_07_resultado: { dur: 4.7, label: "Imagen más nítida en la retina" },
-    np_08_una_generacion: { dur: 7.2, label: "Cada paso ~1 % mejor en enfoque" },
+    np_08_una_generacion: { dur: 7.2, label: "Un paso del 1 % apenas cambia la forma" },
     np_09_mil_ochocientos_pasos: { dur: 11.0, label: "1 829 pasos de refinamiento óptico" },
-    np_10_cronometro: { dur: 6.5, label: "Escala de tiempo evolutivo" },
+    np_10_cronometro: { dur: 6.5, label: "De parche plano a cámara con lente" },
     np_11_escena_gradual: { dur: 8.3, label: "De borroso a enfocado (PSF real)" },
   };
 
@@ -218,6 +218,18 @@
       const kernelSize = 17;
       let cachedSigma = -1;
       let cachedBlur = grille;
+      const blurBank = (sig) => {
+        const ks = 21;
+        return convolveGray(grille, grilleCols, grilleRows, makeKernel(sig, ks), ks);
+      };
+      const rawFlat = blurBank(22);
+      let flatSum = 0;
+      for (let k = 0; k < rawFlat.length; k++) flatSum += rawFlat[k];
+      const flatMean = flatSum / rawFlat.length;
+      const blurFlat = Float32Array.from(rawFlat, (v) => flatMean * 0.86 + v * 0.14);
+      const blurSharp = blurBank(0.85);
+      const blurLevels = [];
+      for (let i = 0; i < 12; i++) blurLevels.push(blurBank(0.9 + ((11 - i) / 11) * 16));
 
       function blurForLens(lensAmt) {
         const sig = psfSigma(lensAmt);
@@ -234,6 +246,20 @@
           const u = CN.easeStd(st.content);
           const morph = sceneProgress(sceneId, u);
           const meta = SCENES[sceneId];
+          if (window.EP08Nilsson && EP08Nilsson.handles(sceneId)) {
+            EP08Nilsson.bindEye(drawEyeSection);
+            EP08Nilsson.render(sceneId, ctx, opts, clock, {
+              CN,
+              dur: meta.dur,
+              blurFlat,
+              blurSharp,
+              levels: blurLevels,
+              cols: grilleCols,
+              rows: grilleRows,
+              TOTAL_YEARS,
+            });
+            return;
+          }
 
           ctx.fillStyle = CN.navy;
           ctx.fillRect(0, 0, W, H);

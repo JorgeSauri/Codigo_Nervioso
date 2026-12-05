@@ -61,6 +61,7 @@ def capture_scene(
     base_url: str,
     out_dir: Path,
     formato: str,
+    tag: str = "",
 ) -> Path | None:
     from playwright.sync_api import sync_playwright
 
@@ -99,7 +100,8 @@ def capture_scene(
             (frames_dir / f"frame_{i:06d}.png").write_bytes(raw)
         browser.close()
 
-    mp4 = out_dir / f"{sid}_{formato}.mp4"
+    stem = f"{sid}_{tag}_{formato}" if tag else f"{sid}_{formato}"
+    mp4 = out_dir / f"{stem}.mp4"
     cmd = [
         "ffmpeg",
         "-y",
@@ -156,9 +158,55 @@ def capture_scene(
     if abs(v0 - v1) < 0.01 and frames > 30:
         print(f"warn {sid}: primer y último cuadro muy parecidos", file=sys.stderr)
 
-    art = ART / f"ep08_{sid}_{formato}.mp4"
+    art_name = f"ep08_{sid}_{tag}_{formato}.mp4" if tag else f"ep08_{sid}_{formato}.mp4"
+    art = ART / art_name
     subprocess.run(["cp", str(mp4), str(art)], check=True)
     return mp4
+
+
+def contact_sheet(mp4s: list[Path], dest: Path) -> None:
+    from PIL import Image, ImageDraw
+
+    rows = []
+    tmp = dest.parent / "_contact_tmp"
+    tmp.mkdir(exist_ok=True)
+    for mp4 in mp4s:
+        dur = float(
+            subprocess.check_output(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp4)],
+                text=True,
+            ).strip()
+        )
+        frames = []
+        for i, frac in enumerate((0.0, 0.33, 0.66, 0.995)):
+            png = tmp / f"{mp4.stem}_{i}.png"
+            ss = max(0.0, dur * frac - 0.02)
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{ss:.3f}", "-i", str(mp4), "-frames:v", "1", str(png)],
+                check=True,
+            )
+            im = Image.open(png).convert("RGB")
+            im.thumbnail((640, 640))
+            frames.append(im)
+            png.unlink(missing_ok=True)
+        rows.append(frames)
+    gap = 8
+    width = max(sum(im.width for im in row) + gap * (len(row) + 1) for row in rows)
+    height = sum(max(im.height for im in row) for row in rows) + gap * (len(rows) + 1)
+    sheet = Image.new("RGB", (width, height), (11, 16, 32))
+    draw = ImageDraw.Draw(sheet)
+    y = gap
+    labels = ("0 %", "33 %", "66 %", "100 %")
+    for row in rows:
+        x = gap
+        rh = max(im.height for im in row)
+        for im, lab in zip(row, labels):
+            sheet.paste(im, (x, y))
+            draw.text((x + 8, y + 8), lab, fill=(0, 229, 199))
+            x += im.width + gap
+        y += rh + gap
+    sheet.save(dest)
+    print(f"contacto {dest}", file=sys.stderr)
 
 
 def main() -> None:
@@ -168,6 +216,9 @@ def main() -> None:
     ap.add_argument("--scene", default="", help="solo este id")
     ap.add_argument("--formato", default="all", choices=["all", "16x9", "9x16"])
     ap.add_argument("--out", default=str(ROOT / "out"))
+    ap.add_argument("--tag", default="", help="sufijo de archivo, p.ej. v4")
+    ap.add_argument("--force-both", action="store_true", help="16x9 y 9x16 aunque vertical sea false")
+    ap.add_argument("--contact", action="store_true", help="hoja de contacto 0/33/66/100")
     args = ap.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -186,14 +237,16 @@ def main() -> None:
             if args.scene and sc["id"] != args.scene:
                 continue
             formats = ["16x9"]
-            if sc.get("vertical"):
-                formats.append("9x16")
+            if sc.get("vertical") or args.force_both:
+                if "9x16" not in formats:
+                    formats.append("9x16")
+            scene_arts: list[Path] = []
             for fmt in formats:
                 if args.formato != "all" and fmt != args.formato:
                     continue
                 w, h = (1920, 1080) if fmt == "16x9" else (1080, 1920)
                 print(f"Capturando {sc['id']} {fmt}...", file=sys.stderr)
-                mp4 = capture_scene(sim_dir, sc, args.base_url, out_dir, fmt)
+                mp4 = capture_scene(sim_dir, sc, args.base_url, out_dir, fmt, args.tag)
                 if mp4:
                     dur = subprocess.check_output(
                         [
@@ -209,7 +262,10 @@ def main() -> None:
                         text=True,
                     ).strip()
                     mb = mp4.stat().st_size / (1024 * 1024)
-                    art_path = ART / f"ep08_{sc['id']}_{fmt}.mp4"
+                    art_name = (
+                        f"ep08_{sc['id']}_{args.tag}_{fmt}.mp4" if args.tag else f"ep08_{sc['id']}_{fmt}.mp4"
+                    )
+                    art_path = ART / art_name
                     manifest.append(
                         {
                             "id": sc["id"],
@@ -221,6 +277,10 @@ def main() -> None:
                             "artifact": str(art_path),
                         }
                     )
+                    scene_arts.append(art_path)
+            if args.contact and scene_arts:
+                tag = f"_{args.tag}" if args.tag else ""
+                contact_sheet(scene_arts, ART / f"ep08_{sc['id']}{tag}_contact.png")
 
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps(manifest, indent=2))

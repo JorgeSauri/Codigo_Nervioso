@@ -15,6 +15,7 @@
   let weights = null;
   let samples = null;
   let path7 = null;
+  let live7 = null;
 
   function loadAll(opts) {
     if (!opts.capture && weights) return Promise.resolve();
@@ -23,11 +24,13 @@
       fetch("../precompute/out/weights.json").then((r) => r.json()),
       fetch("../precompute/out/samples.json").then((r) => r.json()),
       fetch("../precompute/out/digit7_path.json").then((r) => r.json()),
-    ]).then(([m, w, s, p]) => {
+      fetch("../precompute/out/digit7_live.json").then((r) => r.json()),
+    ]).then(([m, w, s, p, live]) => {
       meta = m;
       weights = w;
       samples = s;
       path7 = p;
+      live7 = live;
     });
   }
 
@@ -140,6 +143,160 @@
       ctx.fillText(lab, xs[i], y + 48);
     });
     ctx.textAlign = "left";
+  }
+
+  function heatSmall(ctx, map, x, y, side) {
+    const rows = map.length;
+    const cols = map[0].length;
+    let mn = 1e9;
+    let mx = -1e9;
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        mn = Math.min(mn, map[j][i]);
+        mx = Math.max(mx, map[j][i]);
+      }
+    }
+    const c = document.createElement("canvas");
+    c.width = cols;
+    c.height = rows;
+    const g = c.getContext("2d");
+    const im = g.createImageData(cols, rows);
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const v = (map[j][i] - mn) / (mx - mn + 1e-6);
+        const o = (j * cols + i) * 4;
+        im.data[o] = Math.round(11 + v * 0);
+        im.data[o + 1] = Math.round(16 + v * 213);
+        im.data[o + 2] = Math.round(32 + v * 167);
+        im.data[o + 3] = 255;
+      }
+    }
+    g.putImageData(im, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(c, x, y, side, side);
+  }
+
+  function drawLiveSeven(ctx, opts, clock, live) {
+    if (!live) return;
+    const { w: W, h: H } = opts;
+    const vert = opts.formato === "9x16";
+    const dur = 11.7;
+    const p = Math.max(0, Math.min(1, clock.t / (dur + 3)));
+    const l = W * 0.05;
+    const r = W * 0.95;
+    const top = H * 0.05;
+    const bot = H * 0.95;
+    const esPx = vert ? Math.round(W * 0.042) : Math.round(H * 0.04);
+    ctx.textBaseline = "top";
+    ctx.font = `600 ${esPx}px "CN Grotesk", sans-serif`;
+    ctx.fillStyle = "#F4F1EA";
+    ctx.fillText("Un 7, trazado y leído por LeNet", l, top);
+    ctx.font = `${Math.round(esPx * 0.55)}px "CN Inter", sans-serif`;
+    ctx.fillStyle = "#8A93A6";
+    ctx.fillText("A handwritten 7, read by LeNet-5", l, top + esPx * 1.05);
+
+    const grid = 28;
+    const src = live.pixels;
+    const stamps = live.stamps;
+    const nStamp = Math.max(1, Math.floor(Math.min(1, p / 0.42) * stamps.length));
+    const shown = src.map((row) => row.slice());
+    if (p < 0.98) {
+      const on = new Uint8Array(grid * grid);
+      for (let k = 0; k < nStamp; k++) {
+        const [gy, gx] = stamps[k];
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const x = gx + dx;
+            const y = gy + dy;
+            if (x >= 0 && y >= 0 && x < grid && y < grid && dx * dx + dy * dy <= 5) on[y * grid + x] = 1;
+          }
+        }
+      }
+      for (let y = 0; y < grid; y++) {
+        for (let x = 0; x < grid; x++) if (!on[y * grid + x]) shown[y][x] = 0;
+      }
+    }
+    const side = vert ? (r - l) * 0.7 : Math.min((r - l) * 0.36, (bot - top) * 0.62);
+    const gx = l;
+    const gy = top + esPx * 2.3;
+    const cell = side / grid;
+    ctx.fillStyle = "#10182e";
+    ctx.fillRect(gx, gy, side, side);
+    for (let y = 0; y < grid; y++) {
+      for (let x = 0; x < grid; x++) {
+        const v = shown[y][x];
+        if (v < 0.02) continue;
+        ctx.fillStyle = `rgba(244,241,234,${0.25 + v * 0.75})`;
+        ctx.fillRect(gx + x * cell, gy + y * cell, cell + 0.4, cell + 0.4);
+      }
+    }
+    ctx.strokeStyle = "rgba(0,229,199,0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(gx, gy, side, side);
+    if (nStamp > 0 && p < 0.5) {
+      const [py, px] = stamps[Math.min(stamps.length - 1, nStamp - 1)];
+      ctx.fillStyle = "#00E5C7";
+      ctx.beginPath();
+      ctx.arc(gx + (px + 0.5) * cell, gy + (py + 0.5) * cell, cell * 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.font = `${Math.round(esPx * 0.45)}px "CN Inter", sans-serif`;
+    ctx.fillStyle = "#8A93A6";
+    ctx.fillText("cuadrícula 28×28 · MNIST", gx, gy + side + 8);
+
+    const mx = vert ? l : gx + side + W * 0.04;
+    const my = vert ? gy + side + esPx * 1.6 : gy;
+    const mw = r - mx;
+    const stage = p < 0.42 ? 0 : p < 0.72 ? 1 : 2;
+    ctx.font = `600 ${Math.round(esPx * 0.7)}px "CN Grotesk", sans-serif`;
+    ctx.fillStyle = "#F4F1EA";
+    const stageEs = ["Trazando el 7", "Mapas de activación", "La red dice 7"];
+    const stageEn = ["Drawing the 7", "Activation maps", "The network says 7"];
+    ctx.fillText(stageEs[stage], mx, my);
+    ctx.font = `${Math.round(esPx * 0.42)}px "CN Inter", sans-serif`;
+    ctx.fillStyle = "#8A93A6";
+    ctx.fillText(stageEn[stage], mx, my + esPx * 0.75);
+
+    if (stage >= 1) {
+      const maps = stage < 2 || p < 0.82 ? live.c1 : live.c3;
+      const n = Math.min(maps.length, vert ? 6 : 6);
+      const cellS = Math.min(vert ? W * 0.12 : H * 0.12, (mw - 24) / 6);
+      const revealN = Math.max(1, Math.floor(((p - 0.42) / 0.3) * n));
+      for (let i = 0; i < n; i++) {
+        if (i >= revealN && p < 0.95) continue;
+        const pulse = 0.75 + 0.25 * Math.sin(clock.t * 2 + i);
+        heatSmall(ctx, maps[i], mx + (i % 6) * (cellS + 6), my + esPx * 1.5, cellS * pulse);
+      }
+      ctx.fillStyle = "#8A93A6";
+      ctx.font = `${Math.round(esPx * 0.4)}px "CN Inter", sans-serif`;
+      ctx.fillText(p < 0.82 ? "C1 · 6 mapas (tras pool)" : "C3 · 16 mapas (se ven 6)", mx, my + esPx * 1.5 + cellS + 8);
+    }
+    if (stage >= 2) {
+      const probs = live.probs;
+      const by = vert ? bot - H * 0.32 : my + esPx * 3.2;
+      const rowH = Math.min(vert ? H * 0.024 : H * 0.032, (bot - by - esPx) / 10);
+      const labelW = esPx * 1.1;
+      const pctW = esPx * 2.4;
+      const barMax = Math.max(40, mw - labelW - pctW - 8);
+      const grow = Math.min(1, (p - 0.72) / 0.2);
+      for (let d = 0; d < 10; d++) {
+        const y = by + d * rowH;
+        const bw = barMax * Math.max(0.01, probs[d]) * grow;
+        ctx.fillStyle = d === 7 ? "rgba(0,229,199,0.9)" : "rgba(138,147,166,0.4)";
+        ctx.fillRect(mx + labelW, y, bw, Math.max(4, rowH * 0.62));
+        ctx.font = `600 ${Math.round(rowH * 0.7)}px "CN Mono", monospace`;
+        ctx.fillStyle = d === 7 ? "#00E5C7" : "#F4F1EA";
+        ctx.textAlign = "left";
+        ctx.fillText(String(d), mx, y);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#F4F1EA";
+        ctx.fillText(`${(probs[d] * 100).toFixed(2)} %`, mx + labelW + barMax + pctW, y);
+        ctx.textAlign = "left";
+      }
+    }
+    ctx.font = `${Math.round(esPx * 0.4)}px "CN Inter", sans-serif`;
+    ctx.fillStyle = "#8A93A6";
+    ctx.fillText("LeCun et al. (1998) · MNIST · predicción del modelo del canal", l, bot - esPx * 0.4);
   }
 
   EP08.bootEp08({
@@ -255,36 +412,7 @@
               cite: SCENES[s].cite,
             });
           } else {
-            const grid = 28;
-            const pad = W * 0.35;
-            const cell = (W * 0.3) / grid;
-            const oy = H * 0.35;
-            const im = Array.from({ length: grid }, () => Array(grid).fill(0));
-            const upto = Math.floor(u * path7.length);
-            for (let t = 0; t < upto; t++) {
-              const [rx, ry] = path7[t];
-              const gx = (rx * grid) | 0;
-              const gy = (ry * grid) | 0;
-              for (let dj = -1; dj <= 1; dj++) {
-                for (let di = -1; di <= 1; di++) {
-                  if (gy + dj >= 0 && gy + dj < grid && gx + di >= 0 && gx + di < grid) im[gy + dj][gx + di] = 1;
-                }
-              }
-            }
-            EP08.fillHeatmap(ctx, im.flat(), pad, oy, cell * grid, cell * grid, grid, grid);
-            const { logits } = forwardLenet(im);
-            let best = 0;
-            logits.forEach((v, i) => {
-              if (v > logits[best]) best = i;
-            });
-            drawOverlay(ctx, {
-              w: W,
-              h: H,
-              formato: opts.formato,
-              lines: [{ text: "Dibujo en vivo → predicción" }],
-              counters: [{ text: `dígito ${best}` }],
-              cite: SCENES.len_06_dibujo_en_vivo.cite,
-            });
+            drawLiveSeven(ctx, opts, clock, live7);
           }
           vignette(ctx, W, H, 0.04);
         },

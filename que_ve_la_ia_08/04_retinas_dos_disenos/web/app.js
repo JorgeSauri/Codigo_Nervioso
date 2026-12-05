@@ -80,40 +80,112 @@
     ctx.fill();
   }
 
-  function drawBlindSpotTest(ctx, W, H, u) {
-    const cx = W * 0.5;
-    const cy = H * 0.52;
-    const sep = W * 0.22;
-    ctx.fillStyle = CN.papel;
-    ctx.font = `${Math.round(28 + W * 0.012)}px "CN Grotesk", sans-serif`;
-    ctx.fillText("+", cx - sep - 8, cy + 10);
-    const dotX = cx + sep;
-    const dotY = cy;
-    const hide = u > 0.55;
-    if (!hide) {
-      ctx.fillStyle = CN.coral;
-      ctx.beginPath();
-      ctx.arc(dotX, dotY, 10 + W * 0.004, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = "rgba(138,147,166,0.55)";
-    ctx.setLineDash([6, 8]);
+  function drawOpticInset(ctx, x, y, w, h, t, gone) {
+    ctx.save();
+    ctx.fillStyle = "#10182e";
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "#00E5C7";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+    const cx = x + w * 0.58;
+    const cy = y + h * 0.52;
+    const rx = w * 0.28;
+    const ry = h * 0.32;
     ctx.beginPath();
-    ctx.ellipse(cx + sep * 0.15, cy, W * 0.14, H * 0.09, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = "#F4F1EA";
+    ctx.stroke();
+    const dx = cx + rx * 0.45;
+    const dy = cy - ry * 0.05;
+    ctx.fillStyle = "#0B1020";
+    ctx.beginPath();
+    ctx.arc(dx, dy, Math.min(w, h) * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#FF6B4A";
+    ctx.stroke();
+    const dash = (t * 90) % 20;
+    ctx.setLineDash([6, 5]);
+    ctx.lineDashOffset = -dash;
+    ctx.strokeStyle = gone ? "#FF6B4A" : "#00E5C7";
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.08, y + h * 0.22);
+    ctx.lineTo(dx, dy);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = CN.gris;
-    ctx.font = `${Math.round(14 + W * 0.004)}px "CN Inter", sans-serif`;
-    ctx.textAlign = "center";
-    ctx.fillText(
-      hide ? "El punto desaparece en la mancha ciega" : "Fija la cruz con el ojo izquierdo; observa el punto con el derecho",
-      cx,
-      H * 0.82
-    );
+    ctx.fillStyle = "#F4F1EA";
+    ctx.font = `600 ${Math.round(h * 0.11)}px "CN Grotesk", sans-serif`;
+    ctx.fillText("disco óptico", x + w * 0.06, y + h * 0.1);
+    ctx.fillStyle = "#8A93A6";
+    ctx.font = `${Math.round(h * 0.08)}px "CN Inter", sans-serif`;
+    ctx.fillText("optic disc", x + w * 0.06, y + h * 0.22);
+    ctx.restore();
+  }
+
+  function drawBlindSpotTest(ctx, W, H, u, t) {
+    const vert = H > W;
+    const l = W * 0.05;
+    const r = W * 0.95;
+    const top = H * 0.05;
+    const bot = H * 0.95;
+    const esPx = vert ? Math.round(W * 0.045) : Math.round(H * 0.046);
+    ctx.textBaseline = "top";
     ctx.textAlign = "left";
-    ctx.strokeStyle = CN.cian;
-    ctx.strokeRect(cx - sep - 40, cy - 40, 80, 80);
-    ctx.strokeRect(dotX - 40, dotY - 40, 80, 80);
+    ctx.font = `600 ${esPx}px "CN Grotesk", sans-serif`;
+    ctx.fillStyle = "#F4F1EA";
+    ctx.fillText("Prueba del punto ciego", l, top);
+    ctx.font = `${Math.round(esPx * 0.55)}px "CN Inter", sans-serif`;
+    ctx.fillStyle = "#8A93A6";
+    ctx.fillText("Blind-spot test  ·  cierra el ojo derecho y mira la cruz", l, top + esPx * 1.1);
+    ctx.fillText("Close the right eye and look at the cross", l, top + esPx * 1.7);
+
+    const gone = u > 0.62;
+    const fade = gone ? Math.max(0, 1 - (u - 0.62) / 0.22) : 1;
+    const cy = vert ? H * 0.4 : H * 0.46;
+    const crossX = l + (r - l) * (vert ? 0.22 : 0.2);
+    const dotX = l + (r - l) * (vert ? 0.78 : 0.78);
+    const arm = vert ? W * 0.07 : H * 0.07;
+    ctx.strokeStyle = "#F4F1EA";
+    ctx.lineWidth = Math.max(6, arm * 0.18);
+    ctx.beginPath();
+    ctx.moveTo(crossX - arm, cy);
+    ctx.lineTo(crossX + arm, cy);
+    ctx.moveTo(crossX, cy - arm);
+    ctx.lineTo(crossX, cy + arm);
+    ctx.stroke();
+    const pulse = 1 + 0.06 * Math.sin(t * 3);
+    if (fade > 0.02) {
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = "#00E5C7";
+      ctx.beginPath();
+      ctx.arc(dotX, cy, arm * 0.42 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.strokeStyle = "rgba(0,229,199,0.35)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(dotX, cy, arm * 0.7 + (u - 0.7) * 40, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.font = `600 ${Math.round(esPx * 0.7)}px "CN Grotesk", sans-serif`;
+    ctx.fillStyle = fade < 0.2 ? "#00E5C7" : "#F4F1EA";
+    ctx.textAlign = "center";
+    const msg = fade < 0.2 ? "El punto cayó en la mancha ciega" : "El punto sigue en el campo";
+    const msgEn = fade < 0.2 ? "The spot has landed on the blind spot" : "The spot is still in view";
+    ctx.fillText(msg, (l + r) / 2, cy + arm * 2.2);
+    ctx.font = `${Math.round(esPx * 0.45)}px "CN Inter", sans-serif`;
+    ctx.fillStyle = "#8A93A6";
+    ctx.fillText(msgEn, (l + r) / 2, cy + arm * 2.2 + esPx * 0.85);
+    ctx.textAlign = "left";
+
+    const iw = vert ? (r - l) * 0.92 : (r - l) * 0.34;
+    const ih = vert ? H * 0.22 : H * 0.28;
+    const ix = r - iw;
+    const iy = bot - ih;
+    drawOpticInset(ctx, ix, iy, iw, ih, t, fade < 0.2);
+    ctx.font = `${Math.round(esPx * 0.4)}px "CN Inter", sans-serif`;
+    ctx.fillStyle = "#8A93A6";
+    ctx.fillText("Nilsson, Johnsen y Warrant (2023)", l, bot - esPx * 0.45);
   }
 
   EP08.bootEp08({
@@ -140,6 +212,13 @@
           const { w: W, h: H } = opts;
           const u = CN.easeStd(st.content);
           const meta = SCENES[sceneId];
+          if (sceneId === "ret_09_prueba_punto_ciego") {
+            const p = Math.max(0, Math.min(1, clock.t / (meta.dur + 3)));
+            ctx.fillStyle = CN.navy;
+            ctx.fillRect(0, 0, W, H);
+            drawBlindSpotTest(ctx, W, H, p, clock.t);
+            return;
+          }
 
           ctx.fillStyle = CN.navy;
           ctx.fillRect(0, 0, W, H);
